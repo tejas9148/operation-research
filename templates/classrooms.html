@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% set title = 'Classroom Management | Smart Classroom Allocation' %}
+
+{% block content %}
+<section class="grid-two">
+    <article class="card">
+        <h2>Add Classroom</h2>
+        <form method="post" class="stacked-form">
+            <label>
+                Room Name
+                <input type="text" name="room_name" placeholder="e.g. Room A-101" required />
+            </label>
+            <label>
+                Capacity
+                <input type="number" min="1" name="capacity" placeholder="e.g. 80" required />
+            </label>
+            <button type="submit">Add Classroom</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <h2>Existing Classrooms</h2>
+        {% if classrooms %}
+            <div class="entity-list">
+                {% for r in classrooms %}
+                    <div class="entity-item">
+                        <form method="post" action="{{ url_for('edit_classroom', room_id=r.id) }}" class="inline-edit-form">
+                            <input type="text" name="room_name" value="{{ r.room_name }}" required />
+                            <input type="number" min="1" name="capacity" value="{{ r.capacity }}" required />
+                            <button type="submit" class="small-btn">Save</button>
+                        </form>
+                        <form method="post" action="{{ url_for('delete_classroom', room_id=r.id) }}">
+                            <button type="submit" class="small-btn danger" data-confirm="Delete this classroom?">Delete</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No classrooms available yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

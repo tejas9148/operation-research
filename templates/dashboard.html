@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% set title = 'Dashboard | Smart Classroom Allocation' %}
+
+{% block content %}
+<section class="card dashboard-section">
+    <h2>Normal View</h2>
+    <p class="subtext">The optimization model runs automatically every time this page loads.</p>
+
+    {% if error %}
+        <div class="inline-alert">{{ error }}</div>
+    {% endif %}
+
+    {% if allocation %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Course Name</th>
+                    <th>Number of Students</th>
+                    <th>Assigned Classroom</th>
+                    <th>Time Slot</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in allocation %}
+                <tr>
+                    <td>{{ row.course_name }}</td>
+                    <td>{{ row.students }}</td>
+                    <td>{{ row.assigned_classroom }}</td>
+                    <td>{{ row.time_slot }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No allocation to display yet. Add courses and classrooms first.</p>
+    {% endif %}
+</section>
+
+<section class="card dashboard-section">
+    <h2>Graphical View</h2>
+    <p class="subtext">Weekly schedule matrix from Monday to Saturday with subject placement by time slot.</p>
+
+    {% if timetable_rows %}
+    <div class="table-wrap">
+        <table class="timetable">
+            <thead>
+                <tr>
+                    <th>Timing</th>
+                    {% for day in day_headers %}
+                        <th>{{ day }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in timetable_rows %}
+                <tr>
+                    <td class="timing-col">{{ row.timing }}</td>
+                    {% for day in day_headers %}
+                    <td>
+                        {% if row.cells[day] %}
+                            {% for cell in row.cells[day] %}
+                                <div class="slot-card">
+                                    <strong>{{ cell.course_name }}</strong>
+                                    <span>{{ cell.assigned_classroom }}</span>
+                                    <span>{{ cell.students }} students</span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="slot-empty">-</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="empty-state">No timetable view available yet. Use time slots like Mon 10:00-11:00.</p>
+    {% endif %}
+</section>
+{% endblock %}

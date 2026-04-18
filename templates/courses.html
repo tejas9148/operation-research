@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% set title = 'Course Management | Smart Classroom Allocation' %}
+
+{% block content %}
+<section class="grid-two">
+    <article class="card">
+        <h2>Add Course</h2>
+        <form method="post" class="stacked-form">
+            <label>
+                Course Name
+                <input type="text" name="course_name" placeholder="e.g. Data Structures" required />
+            </label>
+            <label>
+                Number of Students
+                <input type="number" min="1" name="students" placeholder="e.g. 60" required />
+            </label>
+            <label>
+                Time Slot
+                <input type="text" name="time_slot" placeholder="e.g. Mon 10:00-11:00" required />
+            </label>
+            <button type="submit">Add Course</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <h2>Existing Courses</h2>
+        {% if courses %}
+            <div class="entity-list">
+                {% for c in courses %}
+                    <div class="entity-item">
+                        <form method="post" action="{{ url_for('edit_course', course_id=c.id) }}" class="inline-edit-form">
+                            <input type="text" name="course_name" value="{{ c.course_name }}" required />
+                            <input type="number" min="1" name="students" value="{{ c.students }}" required />
+                            <input type="text" name="time_slot" value="{{ c.time_slot }}" required />
+                            <button type="submit" class="small-btn">Save</button>
+                        </form>
+                        <form method="post" action="{{ url_for('delete_course', course_id=c.id) }}">
+                            <button type="submit" class="small-btn danger" data-confirm="Delete this course?">Delete</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No courses available yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
